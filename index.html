@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミツケル | 人の善意を形にする探し物プラットフォーム</title>
+<meta name="description" content="落とし物と探し物を、思いやりとAIでつなぐプラットフォーム">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#" data-nav="home">🔍 ミツケル</a>
+    <nav class="nav">
+      <a href="#" data-nav="found">落とし物マップ</a>
+      <a href="#" data-nav="wanted">WANTED</a>
+      <a href="#" data-nav="post">投稿する</a>
+      <a href="#" data-nav="org">企業向け</a>
+    </nav>
+    <div class="auth-area" id="authArea"></div>
+  </div>
+</header>
+
+<div id="demoBanner" class="demo-banner">
+  🧪 モック版 — データはこのブラウザ内にのみ保存されます
+</div>
+
+<main id="main">
+
+  <!-- ============ ホーム ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <h1>大事なものを無くした時、<br>頼れる場所はありますか？</h1>
+      <p>「思いやり」と「テクノロジー」で、無くしたものに出会える。<br>落とし物を見つけた善意が、ちゃんと形になるプラットフォーム。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" data-nav="post">📸 落とし物を見つけた</button>
+        <button class="btn btn-outline btn-lg" data-nav="wanted">🙏 探し物をお願いする</button>
+      </div>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="home-cols">
+      <div class="home-col">
+        <h2>🗺️ 最近の落とし物</h2>
+        <div id="homeFoundList" class="card-list"></div>
+      </div>
+      <div class="home-col">
+        <h2>📢 謝礼つきWANTED</h2>
+        <div id="homeWantedList" class="card-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 落とし物マップ ============ -->
+  <section id="view-found" class="view" hidden>
+    <h1>落とし物マップ</h1>
+    <div class="filter-bar">
+      <input type="search" id="foundSearch" placeholder="キーワード検索（例: 傘、指輪…）">
+      <select id="foundCategory"></select>
+    </div>
+    <div class="map-list-layout">
+      <div id="foundMap" class="map"></div>
+      <div id="foundList" class="card-list scroll-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ WANTED ============ -->
+  <section id="view-wanted" class="view" hidden>
+    <div class="section-head">
+      <h1>WANTED — 探し物掲示板</h1>
+      <button class="btn btn-primary" data-nav="post-wanted">＋ 捜索を依頼する</button>
+    </div>
+    <p class="muted">謝礼金つきの捜索依頼です。見つけたら投稿でつながり、謝礼と徳ポイントがもらえます。拡散も歓迎。</p>
+    <div id="wantedList" class="card-list wanted-grid"></div>
+  </section>
+
+  <!-- ============ 投稿 (落とし物) ============ -->
+  <section id="view-post" class="view" hidden>
+    <h1>落とし物を投稿する</h1>
+    <p class="muted">拾ったもの・見かけたものを写真と場所で共有しましょう。あなたの善意が誰かの宝物を救います。</p>
+    <form id="foundForm" class="form">
+      <label>写真 <input type="file" id="foundPhoto" accept="image/*"></label>
+      <div id="foundPhotoPreview" class="photo-preview"></div>
+      <label>タイトル* <input type="text" id="foundTitle" required placeholder="例: 黒い折りたたみ傘"></label>
+      <label>詳しい特徴 <textarea id="foundDesc" rows="3" placeholder="色・傷・刻印など、持ち主だけが分かる特徴は伏せてもOK"></textarea></label>
+      <div class="form-row">
+        <label>カテゴリ <select id="foundCatSel"></select></label>
+        <label>見つけた日 <input type="date" id="foundDate"></label>
+      </div>
+      <label>場所の説明 <input type="text" id="foundLocText" placeholder="例: 渋谷駅ハチ公口のベンチ"></label>
+      <label>地図で場所を指定（クリック）</label>
+      <div id="postMap" class="map map-sm"></div>
+      <label>現在の状態
+        <select id="foundStatus">
+          <option value="posted">その場に置いてきた</option>
+          <option value="kept">手元で保管している</option>
+          <option value="police">警察・施設に届けた</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg">投稿して徳を積む ✨</button>
+    </form>
+  </section>
+
+  <!-- ============ 投稿 (WANTED) ============ -->
+  <section id="view-post-wanted" class="view" hidden>
+    <h1>捜索を依頼する（WANTED）</h1>
+    <form id="wantedForm" class="form">
+      <label>写真（あれば） <input type="file" id="wantedPhoto" accept="image/*"></label>
+      <div id="wantedPhotoPreview" class="photo-preview"></div>
+      <label>探し物* <input type="text" id="wantedTitle" required placeholder="例: 娘のうさぎのぬいぐるみ"></label>
+      <label>詳しい特徴・思い入れ <textarea id="wantedDesc" rows="3" placeholder="特徴や、なぜ大切なのかを書くと見つかりやすくなります"></textarea></label>
+      <div class="form-row">
+        <label>カテゴリ <select id="wantedCatSel"></select></label>
+        <label>無くした日 <input type="date" id="wantedDate"></label>
+      </div>
+      <label>場所の説明 <input type="text" id="wantedLocText" placeholder="例: 渋谷駅周辺"></label>
+      <label>地図でおおよその場所を指定（クリック）</label>
+      <div id="wantedMap" class="map map-sm"></div>
+      <div class="form-row">
+        <label>謝礼金（円） <input type="number" id="wantedReward" min="0" step="500" value="0"></label>
+        <label>発見ボーナス（円） <input type="number" id="wantedBonus" min="0" step="500" value="0"></label>
+      </div>
+      <label class="check-label">
+        <input type="checkbox" id="wantedBoost">
+        🚀 SNS拡散オプション（+500円）— 拡散協力者に謝礼が分配され、リーチが大幅UP
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg">WANTEDを掲載する</button>
+    </form>
+  </section>
+
+  <!-- ============ マッチング ============ -->
+  <section id="view-match" class="view" hidden>
+    <h1>🤖 AIマッチング</h1>
+    <div id="matchTarget"></div>
+    <p class="muted">投稿済みの落とし物から、テキスト類似度・カテゴリ・距離・日付をもとにAIが候補を採点しました。</p>
+    <div id="matchResults" class="card-list"></div>
+  </section>
+
+  <!-- ============ 企業向け ============ -->
+  <section id="view-org" class="view" hidden>
+    <div class="org-hero">
+      <h1>企業・施設向け 落とし物管理SaaS</h1>
+      <p>ショッピングモール・駅・イベント会場の落とし物管理をAIで自動化。<br>写真を撮るだけでAIが物品判定して自動登録。問い合わせ対応コストを削減します。</p>
+    </div>
+    <div id="orgDashboard"></div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>ミツケル — 人の善意を形にする探し物プラットフォーム</p>
+</footer>
+
+<!-- モーダル -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
